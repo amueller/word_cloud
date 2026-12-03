@@ -60,7 +60,19 @@ If you're dealing with PDF files, then `pdftotext`, included by default with man
 
 In the previous example, the `-` argument orders `pdftotext` to write the resulting text to stdout, which is then piped to the stdin of `wordcloud_cli.py`.
 
-Use `wordcloud_cli --help` so see all available options.
+To keep known multi-word names together, put them before the single-word
+alternative in `--regexp`. For example, this counts `New York` as one term
+but still counts `York` separately when it appears on its own:
+
+```sh
+wordcloud_cli --text news.txt --regexp "\b(?:New York|Rishi Sunak)\b|\w[\w']*" --no_collocations --imagefile news.png
+```
+
+`--no_collocations` prevents unrelated neighbouring words from being joined
+automatically. In Python, pass the same pattern as `WordCloud(regexp=...,
+collocations=False)`.
+
+Use `wordcloud_cli --help` to see all available options.
 
 [blog-post]: http://peekaboo-vision.blogspot.de/2012/11/a-wordcloud-in-python.html
 [website]: http://amueller.github.io/word_cloud/
