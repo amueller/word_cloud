@@ -177,7 +177,7 @@ class WordCloud(object):
     mask : nd-array or None (default=None)
         If not None, gives a binary mask on where to draw words. If mask is not
         None, width and height will be ignored and the shape of mask will be
-        used instead. All white (#FF or #FFFFFF) entries will be considerd
+        used instead. All white (#FF or #FFFFFF) entries will be considered
         "masked out" while other entries will be free to draw on. [This
         changed in the most recent version!]
 
@@ -792,7 +792,7 @@ class WordCloud(object):
         layout generation. Use ``PIL.features.check`` to test availability of
         ``raqm``.
 
-        Consistant rendering is therefore expected if both Pillow and the SVG
+        Consistent rendering is therefore expected if both Pillow and the SVG
         renderer have the same support of CTL.
 
         Contour drawing is not supported.
