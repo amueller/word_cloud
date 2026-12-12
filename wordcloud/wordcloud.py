@@ -381,7 +381,7 @@ class WordCloud(object):
         Parameters
         ----------
         frequencies : dict from string to float
-            A contains words and associated frequency.
+            A mapping from single-line words or phrases to their frequencies.
 
         Returns
         -------
@@ -395,7 +395,7 @@ class WordCloud(object):
         Parameters
         ----------
         frequencies : dict from string to float
-            A contains words and associated frequency.
+            A mapping from single-line words or phrases to their frequencies.
 
         max_font_size : int
             Use this font-size instead of self.max_font_size
@@ -489,6 +489,9 @@ class WordCloud(object):
         for word, freq in frequencies:
             if freq == 0:
                 continue
+            if "\n" in word:
+                raise ValueError("Remove newline characters from frequency keys "
+                                 "before calling generate_from_frequencies.")
             # select the font size
             rs = self.relative_scaling
             if rs != 0:

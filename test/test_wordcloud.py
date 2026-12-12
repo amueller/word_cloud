@@ -356,6 +356,17 @@ def test_generate_from_frequencies():
     assert isinstance(result, WordCloud)
 
 
+@pytest.mark.parametrize("word", ["a\n", "two\nlines"])
+def test_newline_in_frequency_key(word):
+    with pytest.raises(ValueError, match="Remove newline characters"):
+        WordCloud().generate_from_frequencies({word: 3, "b": 1, "c": 8})
+
+
+def test_newline_in_unused_frequency_key():
+    wc = WordCloud(max_words=1).generate_from_frequencies({"two words": 3, "a\n": 1})
+    assert wc.words_ == {"two words": 1.0}
+
+
 def test_relative_scaling_zero():
     # non-regression test for non-integer font size
     wc = WordCloud(relative_scaling=0)
