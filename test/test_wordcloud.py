@@ -502,3 +502,12 @@ def test_max_font_size_as_mask_height():
 
     # Check if the biggest element has the same font size
     assert wc.layout_[0][1] == wc2.layout_[0][1]
+
+
+def test_retry_horizontal_before_shrinking():
+    cloud = WordCloud(width=400, height=60, prefer_horizontal=0,
+                      max_font_size=40, random_state=42)
+    cloud.generate_from_frequencies({"landscape": 1})
+    _, font_size, _, orientation, _ = cloud.layout_[0]
+    assert orientation is None
+    assert font_size == 40
