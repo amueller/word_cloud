@@ -76,6 +76,17 @@ def test_collocations():
     assert "way may" not in wc2.words_
 
 
+def test_collocations_with_phrase_tokens():
+    wc = WordCloud(regexp=r"New York|\w+", stopwords=set(), collocation_threshold=0)
+    counts = wc.process_text("New York city park New York city park")
+    assert counts == {"New York": 2, "city park": 2}
+
+
+def test_collocations_with_spaces_in_every_token():
+    wc = WordCloud(regexp=r"[ \w]+", stopwords=set())
+    assert wc.process_text("Foo Bar\nFoo Bar\n") == {"Foo Bar": 2}
+
+
 def test_collocation_stopwords():
     wc = WordCloud(collocations=True, stopwords={"you", "very"}, collocation_threshold=9)
     wc.generate(STOPWORDED_COLLOCATIONS)
