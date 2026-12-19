@@ -40,7 +40,10 @@ def unigrams_and_bigrams(words, stopwords, normalize_plurals=True, collocation_t
     # We must create the bigrams before removing the stopword tokens from the words, or else we get bigrams like
     # "thank much" from "thank you very much".
     # We don't allow any of the words in the bigram to be stopwords
-    bigrams = list(p for p in pairwise(words) if not any(w.lower() in stopwords for w in p))
+    # A custom regexp can already group words into a phrase. Keep it as a
+    # single token and don't let a bigram span it or split it on spaces.
+    bigrams = [p for p in pairwise(words)
+               if not any(" " in w or w.lower() in stopwords for w in p)]
     unigrams = list(w for w in words if w.lower() not in stopwords)
     n_words = len(unigrams)
     counts_unigrams, standard_form = process_tokens(
