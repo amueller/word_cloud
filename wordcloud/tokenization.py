@@ -1,8 +1,30 @@
 from __future__ import division
+from functools import lru_cache
 from itertools import tee
 from operator import itemgetter
 from collections import defaultdict
 from math import log
+import unicodedata
+
+
+@lru_cache(maxsize=None)
+def combining_marks():
+    r"""Combining marks as a string of ranges for a regexp character class.
+
+    ``\w`` does not match them, but scripts like Devanagari or Tamil use them
+    inside of words, for example for vowel signs.
+    """
+    ranges = []
+    # there are only emoji, CJK and variation selectors after 0x1F000
+    for code in range(0x1F000):
+        # variation selectors are not part of the spelling of a word
+        if unicodedata.category(chr(code)) not in ("Mn", "Mc") or 0xFE00 <= code <= 0xFE0F:
+            continue
+        if ranges and ranges[-1][1] == code - 1:
+            ranges[-1][1] = code
+        else:
+            ranges.append([code, code])
+    return "".join("%s-%s" % (chr(start), chr(end)) for start, end in ranges)
 
 
 def l(k, n, x):  # noqa: E741, E743

@@ -28,7 +28,7 @@ from PIL import ImageFilter
 from PIL import ImageFont
 
 from .query_integral_image import query_integral_image
-from .tokenization import unigrams_and_bigrams, process_tokens
+from .tokenization import combining_marks, unigrams_and_bigrams, process_tokens
 
 FILE = os.path.dirname(__file__)
 FONT_PATH = os.environ.get('FONT_PATH', os.path.join(FILE, 'DroidSansMono.ttf'))
@@ -242,8 +242,9 @@ class WordCloud(object):
 
     regexp : string or None (optional)
         Regular expression to split the input text into tokens in process_text.
-        If None is specified, ``r"\w[\w']+"`` is used. Ignored if using
-        generate_from_frequencies.
+        If None is specified, ``r"\w[\w']+"`` is used, where combining marks
+        (e.g. Devanagari vowel signs) also count as part of a word. Ignored if
+        using generate_from_frequencies.
 
     collocations : bool, default=True
         Whether to include collocations (bigrams) of two words. Ignored if using
@@ -580,8 +581,10 @@ class WordCloud(object):
 
         flags = (re.UNICODE if sys.version < '3' and type(text) is unicode  # noqa: F821
                  else 0)
-        pattern = r"\w[\w']*" if self.min_word_length <= 1 else r"\w[\w']+"
-        regexp = self.regexp if self.regexp is not None else pattern
+        regexp = self.regexp
+        if regexp is None:
+            regexp = r"\w[\w'%s]" % combining_marks()
+            regexp += "*" if self.min_word_length <= 1 else "+"
 
         words = re.findall(regexp, text, flags)
         # remove 's
