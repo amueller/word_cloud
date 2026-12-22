@@ -243,8 +243,8 @@ class WordCloud(object):
     regexp : string or None (optional)
         Regular expression to split the input text into tokens in process_text.
         If None is specified, ``r"\w[\w']+"`` is used, where combining marks
-        (e.g. Devanagari vowel signs) also count as part of a word. Ignored if
-        using generate_from_frequencies.
+        (e.g. Devanagari vowel signs) and zero-width joiners inside of a word
+        also count as part of it. Ignored if using generate_from_frequencies.
 
     collocations : bool, default=True
         Whether to include collocations (bigrams) of two words. Ignored if using
@@ -583,7 +583,9 @@ class WordCloud(object):
                  else 0)
         regexp = self.regexp
         if regexp is None:
-            regexp = r"\w[\w'%s]" % combining_marks()
+            marks = combining_marks()
+            # zero-width (non-)joiners only count when the word continues
+            regexp = r"\w(?:[\w'%s]|[\u200c\u200d](?=[\w%s]))" % (marks, marks)
             regexp += "*" if self.min_word_length <= 1 else "+"
 
         words = re.findall(regexp, text, flags)

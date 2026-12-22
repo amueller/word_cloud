@@ -347,6 +347,8 @@ def test_process_text_combining_marks(min_word_length):
     assert wc.process_text(u'हिन्दी भाषा, हिन्दी!') == {u'हिन्दी': 2, u'भाषा': 1}
     assert wc.process_text(u'தமிழ் மொழி') == {u'தமிழ்': 1, u'மொழி': 1}
     assert wc.process_text(u'cafe\u0301 bar') == {u'cafe\u0301': 1, u'bar': 1}
+    # zero-width joiner inside of a word, and a stray non-joiner after it
+    assert wc.process_text(u'गर्\u200dयो गर्\u200dयो\u200c') == {u'गर्\u200dयो': 2}
 
 
 def test_process_text_regexp_parameter():
