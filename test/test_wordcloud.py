@@ -206,6 +206,14 @@ def test_svg_syntax():
     ET.fromstring(svg)
 
 
+def test_svg_with_no_room_for_text():
+    wc = WordCloud(width=10, height=10, min_font_size=12).generate("cloud")
+    assert wc.layout_ == []
+    svg = ET.fromstring(wc.to_svg())
+    assert svg.tag == "{http://www.w3.org/2000/svg}svg"
+    assert svg.findall("{http://www.w3.org/2000/svg}text") == []
+
+
 def test_recolor():
     wc = WordCloud(max_words=50, colormap="jet")
     wc.generate(THIS)

@@ -831,7 +831,9 @@ class WordCloud(object):
 
         # Get max font size
         if self.max_font_size is None:
-            max_font_size = max(w[1] for w in self.layout_)
+            max_font_size = max(
+                (w[1] for w in self.layout_), default=self.min_font_size
+            )
         else:
             max_font_size = self.max_font_size
 
