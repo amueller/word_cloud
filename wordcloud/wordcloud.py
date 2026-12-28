@@ -943,6 +943,15 @@ class WordCloud(object):
             )
         )
 
+        def svg_color(color):
+            if isinstance(color, tuple):
+                if len(color) == 3:
+                    return 'rgb({}, {}, {})'.format(*color)
+                if len(color) == 4:
+                    r, g, b, a = color
+                    return 'rgba({}, {}, {}, {})'.format(r, g, b, a / 255)
+            return color
+
         # Add background
         if self.background_color is not None:
             result.append(
@@ -952,7 +961,7 @@ class WordCloud(object):
                 ' style="fill:{}"'
                 '>'
                 '</rect>'
-                .format(self.background_color)
+                .format(svg_color(self.background_color))
             )
 
         # Embed image, useful for debug purpose
@@ -1009,7 +1018,7 @@ class WordCloud(object):
                 .format(
                     transform,
                     font_size * self.scale,
-                    color,
+                    svg_color(color),
                     saxutils.escape(word)
                 )
             )

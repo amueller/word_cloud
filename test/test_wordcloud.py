@@ -206,6 +206,15 @@ def test_svg_syntax():
     ET.fromstring(svg)
 
 
+def test_svg_tuple_colors():
+    wc = WordCloud(mode="RGBA", background_color=(1, 2, 3),
+                   color_func=lambda *args, **kwargs: (40, 50, 60, 128))
+    wc.generate_from_frequencies({"hello": 1})
+    svg = wc.to_svg()
+    assert 'style="fill:rgb(1, 2, 3)"' in svg
+    assert 'style="fill:rgba(40, 50, 60, {})"'.format(128 / 255) in svg
+
+
 def test_recolor():
     wc = WordCloud(max_words=50, colormap="jet")
     wc.generate(THIS)
