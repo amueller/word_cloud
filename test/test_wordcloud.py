@@ -199,6 +199,16 @@ def test_check_errors():
         assert "call generate" in str(e)
 
 
+def test_svg_font_family_with_ampersand(monkeypatch):
+    from PIL import ImageFont
+
+    wc = WordCloud(random_state=0).generate("hello")
+    monkeypatch.setattr(ImageFont.FreeTypeFont, "getname",
+                        lambda self: ("Black & White", "Regular"))
+    root = ET.fromstring(wc.to_svg())
+    assert "Black & White" in root.find("{*}style").text
+
+
 def test_svg_syntax():
     wc = WordCloud()
     wc.generate(THIS)
