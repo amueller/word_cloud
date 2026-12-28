@@ -339,6 +339,11 @@ def test_process_text_default_patterns():
     assert "3" in words2
 
 
+def test_process_text_with_internal_ampersands():
+    wc = WordCloud(regexp=r"\w+(?:&\w+)*", collocations=False, stopwords=set())
+    assert wc.process_text("R&D, SMEs & R&D") == {"R&D": 2, "SMEs": 1}
+
+
 def test_process_text_regexp_parameter():
     # test that word processing is influenced by `regexp`
     wc = WordCloud(max_words=50, regexp=r'\w{5}')
