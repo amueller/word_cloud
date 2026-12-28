@@ -241,9 +241,13 @@ class WordCloud(object):
         ``color_func=lambda *args, **kwargs: (255,0,0)`` sets color to red.
 
     regexp : string or None (optional)
-        Regular expression to split the input text into tokens in process_text.
-        If None is specified, ``r"\w[\w']+"`` is used. Ignored if using
-        generate_from_frequencies.
+        Regular expression that matches each token in ``process_text``.
+        For example, ``r"\w+(?:&\w+)*"`` keeps "R&D" and "SMEs" as whole
+        words and skips standalone ampersands. Use non-capturing groups
+        (``(?:...)``) so ``re.findall`` returns the entire match.
+
+        The default is ``r"\w[\w']*"`` when ``min_word_length`` is 0 or 1,
+        and ``r"\w[\w']+"`` otherwise. Ignored by ``generate_from_frequencies``.
 
     collocations : bool, default=True
         Whether to include collocations (bigrams) of two words. Ignored if using
