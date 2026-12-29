@@ -76,6 +76,12 @@ def test_collocations():
     assert "way may" not in wc2.words_
 
 
+def test_collocation_counts_across_stopwords():
+    wc = WordCloud(stopwords={"and"}, collocation_threshold=0)
+    counts = wc.process_text("red car and red cars and red car and blue")
+    assert counts == {"red car": 3, "blue": 1}
+
+
 def test_collocation_stopwords():
     wc = WordCloud(collocations=True, stopwords={"you", "very"}, collocation_threshold=9)
     wc.generate(STOPWORDED_COLLOCATIONS)
