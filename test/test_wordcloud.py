@@ -199,6 +199,20 @@ def test_check_errors():
         assert "call generate" in str(e)
 
 
+def test_partial_integral_after_multiple_updates():
+    from wordcloud.wordcloud import IntegralOccupancyMap
+
+    rng = np.random.RandomState(13)
+    mask = rng.rand(24, 32) > .7
+    occupancy = IntegralOccupancyMap(*mask.shape, mask)
+    pixels = mask.astype(np.uint8) * 255
+    for x, y in [(4, 7), (0, 9), (18, 0), (23, 31), (0, 0)]:
+        pixels[x:, y:] = rng.randint(0, 256, pixels[x:, y:].shape)
+        occupancy.update(pixels, x, y)
+        assert_array_equal(occupancy.integral, pixels.cumsum(1).cumsum(0))
+        assert occupancy.integral.dtype == np.uint32
+
+
 def test_svg_syntax():
     wc = WordCloud()
     wc.generate(THIS)
