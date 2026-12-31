@@ -152,6 +152,18 @@ def get_single_color_func(color):
     return single_color_func
 
 
+def _repeat_frequencies(frequencies, max_words):
+    """Yield whole repetitions only as far as the layout needs them."""
+    yield from frequencies
+    downweight = frequencies[-1][1]
+    for i in range(1, (max_words - 1) // len(frequencies) + 1):
+        multiplier = downweight ** i
+        if multiplier == 0:
+            break
+        for word, freq in frequencies:
+            yield word, freq * multiplier
+
+
 class WordCloud(object):
     r"""Word cloud object for generating and drawing.
 
@@ -436,7 +448,7 @@ class WordCloud(object):
         img_grey = Image.new("L", (width, height))
         draw = ImageDraw.Draw(img_grey)
         img_array = np.asarray(img_grey)
-        font_sizes, positions, orientations, colors = [], [], [], []
+        layout = []
 
         last_freq = 1.
 
@@ -476,14 +488,7 @@ class WordCloud(object):
         self.words_ = dict(frequencies)
 
         if self.repeat and len(frequencies) < self.max_words:
-            # pad frequencies with repeating words.
-            times_extend = int(np.ceil(self.max_words / len(frequencies))) - 1
-            # get smallest frequency
-            frequencies_org = list(frequencies)
-            downweight = frequencies[-1][1]
-            for i in range(times_extend):
-                frequencies.extend([(word, freq * downweight ** (i + 1))
-                                    for word, freq in frequencies_org])
+            frequencies = _repeat_frequencies(frequencies, self.max_words)
 
         # start drawing grey image
         for word, freq in frequencies:
@@ -534,14 +539,11 @@ class WordCloud(object):
             x, y = np.array(result) + self.margin // 2
             # actually draw the text
             draw.text((y, x), word, fill="white", font=transposed_font)
-            positions.append((x, y))
-            orientations.append(orientation)
-            font_sizes.append(font_size)
-            colors.append(self.color_func(word, font_size=font_size,
-                                          position=(x, y),
-                                          orientation=orientation,
-                                          random_state=random_state,
-                                          font_path=self.font_path))
+            color = self.color_func(word, font_size=font_size,
+                                    position=(x, y), orientation=orientation,
+                                    random_state=random_state,
+                                    font_path=self.font_path)
+            layout.append(((word, freq), font_size, (x, y), orientation, color))
             # recompute integral image
             if self.mask is None:
                 img_array = np.asarray(img_grey)
@@ -552,8 +554,7 @@ class WordCloud(object):
             occupancy.update(img_array, x, y)
             last_freq = freq
 
-        self.layout_ = list(zip(frequencies, font_sizes, positions,
-                                orientations, colors))
+        self.layout_ = layout
         return self
 
     def process_text(self, text):
