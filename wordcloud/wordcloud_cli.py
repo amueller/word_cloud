@@ -62,7 +62,7 @@ class FileType(object):
 
         # all other arguments are used as file names
         try:
-            encoding = None if 'b' in self._mode else "UTF-8"
+            encoding = None if 'b' in self._mode else "utf-8-sig"
             return io.open(string, self._mode, self._bufsize, encoding=encoding)
         except IOError as e:
             message = "can't open '%s': %s"
