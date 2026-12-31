@@ -431,6 +431,20 @@ def test_coloring_black_works():
     wc.generate(THIS)
 
 
+def test_repeat_stops_at_full_canvas_before_weight_underflow():
+    # Late repetitions would underflow, but only a few words fit.
+    options = dict(width=80, height=40, max_font_size=12, min_font_size=10,
+                   random_state=11, repeat=True)
+    frequencies = {'rain': np.float64(2), 'snow': np.float64(1)}
+    expected = WordCloud(max_words=100, **options)
+    expected.generate_from_frequencies(frequencies)
+    cloud = WordCloud(max_words=3000, **options)
+    with np.errstate(under='raise'):
+        cloud.generate_from_frequencies(frequencies)
+    assert 0 < len(expected.layout_) < 100
+    assert cloud.layout_ == expected.layout_
+
+
 def test_repeat():
     short_text = "Some short text"
     wc = WordCloud(stopwords=[]).generate(short_text)
