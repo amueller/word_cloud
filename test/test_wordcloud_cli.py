@@ -142,6 +142,18 @@ def test_unicode_with_stopwords():
     assert u'\u304D' in args['stopwords']
 
 
+def test_utf8_bom_in_text_and_stopwords(tmp_path):
+    text_file = tmp_path / 'text.txt'
+    stopwords_file = tmp_path / 'stopwords.txt'
+    text_file.write_text('café cloud', encoding='utf-8-sig')
+    stopwords_file.write_text('café\nrain', encoding='utf-8-sig')
+
+    args, text, _ = cli.parse_args(['--text', str(text_file), '--stopwords', str(stopwords_file)])
+
+    assert args['stopwords'] == {'café', 'rain'}
+    assert text == 'café cloud'
+
+
 def test_cli_writes_to_imagefile(tmpdir, tmp_text_file):
     # ensure writing works with all python versions
     tmp_image_file = tmpdir.join("word_cloud.png")
